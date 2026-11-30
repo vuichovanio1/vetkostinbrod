@@ -50,6 +50,32 @@
 
   // Леки reveal анимации при скрол — без библиотеки, само opacity/transform
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Хедърът изчезва при скрол надолу и се връща нагоре
+  var top = document.getElementById('top');
+  if (top && !reduce) {
+    var lastY = window.scrollY || 0;
+    var ticking = false;
+    var onScroll = function () {
+      var y = window.scrollY || 0;
+      if (y < 48) {
+        top.classList.remove('is-hidden');
+      } else if (y > lastY + 6) {
+        top.classList.add('is-hidden');
+        if (nav) nav.classList.remove('open');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      } else if (y < lastY - 6) {
+        top.classList.remove('is-hidden');
+      }
+      lastY = y;
+      ticking = false;
+    };
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }, { passive: true });
+  }
   if (!reduce && 'IntersectionObserver' in window) {
     var targets = document.querySelectorAll(
       '.strip ul, .head, .grid > .card, .split > *, .notice, .rev-sum, .review, .svc, .gallery figure, .cta, .faq details, .page-head'

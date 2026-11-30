@@ -6,7 +6,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ROOT / "_src" / "pages"
 MANIFEST = json.loads((ROOT / "_src" / "manifest.json").read_text(encoding="utf-8"))
-CSS_V = "20261130p"
+CSS_V = "20261130q"
 
 # GitHub Pages project site (засега)
 SITE = "https://vuichovanio1.github.io/vetkostinbrod"
@@ -39,6 +39,7 @@ NAV = [
 
 PHONE_HREF = "tel:+359879950995"
 PHONE = "087 995 0995"
+FB_URL = "https://www.facebook.com/Vet.Center.Kostinbrod/"
 DIRECTIONS = "https://www.google.com/maps/dir/?api=1&amp;destination=42.8101337,23.2033323"
 
 
@@ -47,10 +48,11 @@ def header(current):
         f'<a href="{href}"{" aria-current=\"page\"" if f == current else ""}>{label}</a>' for f, label, href in NAV
     )
     return f'''<a class="skip" href="#main">Към съдържанието</a>
-<header class="top">
+<header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Ветеринарен център Костинброд – начало">{LOGO}</a>
-    <nav class="nav" id="nav" aria-label="Основно меню">{links}</nav>
+    <nav class="nav" id="nav" aria-label="Основно меню">{links}<a class="nav-fb" href="{FB_URL}" rel="noopener" target="_blank">{ICON["fb"]}Следвай ни</a></nav>
+    <a class="btn btn-fb btn-sm" href="{FB_URL}" rel="noopener" target="_blank">{ICON["fb"]}Следвай ни</a>
     <a class="btn btn-call btn-sm" href="{PHONE_HREF}">{ICON["phone"]}{PHONE}</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="sr-only">Меню</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
@@ -63,7 +65,7 @@ def footer():
     <div>
       <h2>Ветеринарен център „Костинброд“</h2>
       <p>Ветеринарна клиника за кучета и котки в Костинброд. С грижа за тях – от 2022 г.</p>
-      <p><a href="https://www.facebook.com/Vet.Center.Kostinbrod/" rel="noopener" target="_blank">Facebook</a> · <a href="https://maps.google.com/?cid=14799891721722510592" rel="noopener" target="_blank">Google Карти</a></p>
+      <p><a href="{FB_URL}" rel="noopener" target="_blank">Facebook</a> · <a href="https://maps.google.com/?cid=14799891721722510592" rel="noopener" target="_blank">Google Карти</a></p>
     </div>
     <div>
       <h2>Контакт</h2>
