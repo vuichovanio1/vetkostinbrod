@@ -6,7 +6,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ROOT / "_src" / "pages"
 MANIFEST = json.loads((ROOT / "_src" / "manifest.json").read_text(encoding="utf-8"))
-CSS_V = "20261130"
+CSS_V = "20261130m"
 
 # GitHub Pages project site (засега)
 SITE = "https://vuichovanio1.github.io/vetkostinbrod"

@@ -47,4 +47,28 @@
 
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
+
+  // Леки reveal анимации при скрол — без библиотеки, само opacity/transform
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    var targets = document.querySelectorAll(
+      '.strip ul, .head, .grid > .card, .split > *, .notice, .rev-sum, .review, .svc, .gallery figure, .cta, .faq details, .page-head'
+    );
+    if (targets.length) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+      targets.forEach(function (el, i) {
+        el.classList.add('reveal');
+        if (i % 4 === 1) el.classList.add('reveal-delay-1');
+        else if (i % 4 === 2) el.classList.add('reveal-delay-2');
+        else if (i % 4 === 3) el.classList.add('reveal-delay-3');
+        io.observe(el);
+      });
+    }
+  }
 })();
