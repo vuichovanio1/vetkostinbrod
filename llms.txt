@@ -42,8 +42,8 @@
 
 ## Страници
 
-- https://vetkostinbrod.bg/ – начало
-- https://vetkostinbrod.bg/uslugi.html – услуги
-- https://vetkostinbrod.bg/za-nas.html – за клиниката
-- https://vetkostinbrod.bg/galeria.html – галерия
-- https://vetkostinbrod.bg/kontakti.html – контакти и работно време
+- https://vuichovanio1.github.io/vetkostinbrod/ – начало
+- https://vuichovanio1.github.io/vetkostinbrod/uslugi.html – услуги
+- https://vuichovanio1.github.io/vetkostinbrod/za-nas.html – за клиниката
+- https://vuichovanio1.github.io/vetkostinbrod/galeria.html – галерия
+- https://vuichovanio1.github.io/vetkostinbrod/kontakti.html – контакти и работно време

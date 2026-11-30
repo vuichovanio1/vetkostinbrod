@@ -1,13 +1,14 @@
 {
   "name": "Ветеринарен център Костинброд",
   "short_name": "Вет Костинброд",
-  "start_url": "/",
+  "start_url": "/vetkostinbrod/",
+  "scope": "/vetkostinbrod/",
   "display": "browser",
   "background_color": "#fbfaf7",
   "theme_color": "#1e4f9c",
   "lang": "bg",
   "icons": [
-    { "src": "/images/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/vetkostinbrod/images/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/vetkostinbrod/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

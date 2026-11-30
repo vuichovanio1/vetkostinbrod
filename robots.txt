@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /_src/
 
-Sitemap: https://vetkostinbrod.bg/sitemap.xml
+Sitemap: https://vuichovanio1.github.io/vetkostinbrod/sitemap.xml

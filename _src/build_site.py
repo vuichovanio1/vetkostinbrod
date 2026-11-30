@@ -8,6 +8,10 @@ PAGES = ROOT / "_src" / "pages"
 MANIFEST = json.loads((ROOT / "_src" / "manifest.json").read_text(encoding="utf-8"))
 CSS_V = "20261130"
 
+# GitHub Pages project site (засега)
+SITE = "https://vuichovanio1.github.io/vetkostinbrod"
+BASE = "/vetkostinbrod"
+
 ICON = {
     "phone": '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
     "pin": '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
@@ -23,8 +27,14 @@ LOGO = ('<svg width="42" height="42" viewBox="0 0 32 32" aria-hidden="true"><rec
         '<g fill="#fff"><ellipse cx="16" cy="21" rx="7" ry="6"/><ellipse cx="8" cy="12" rx="2.6" ry="3.2"/><ellipse cx="13" cy="7.5" rx="2.6" ry="3.2"/>'
         '<ellipse cx="19" cy="7.5" rx="2.6" ry="3.2"/><ellipse cx="24" cy="12" rx="2.6" ry="3.2"/></g></svg>')
 
-NAV = [("index.html", "Начало", "/"), ("uslugi.html", "Услуги", "/uslugi.html"), ("za-nas.html", "За нас", "/za-nas.html"),
-       ("galeria.html", "Галерия", "/galeria.html"), ("kontakti.html", "Контакти", "/kontakti.html")]
+# Пътищата са root-absolute (/…); prefix_root_paths() добавя BASE накрая.
+NAV = [
+    ("index.html", "Начало", "/"),
+    ("uslugi.html", "Услуги", "/uslugi.html"),
+    ("za-nas.html", "За нас", "/za-nas.html"),
+    ("galeria.html", "Галерия", "/galeria.html"),
+    ("kontakti.html", "Контакти", "/kontakti.html"),
+]
 
 PHONE_HREF = "tel:+359879950995"
 PHONE = "087 995 0995"
@@ -46,7 +56,8 @@ def header(current):
 </header>'''
 
 
-FOOTER = f'''<footer class="foot">
+def footer():
+    return f'''<footer class="foot">
   <div class="wrap">
     <div>
       <h2>Ветеринарен център „Костинброд“</h2>
@@ -108,11 +119,49 @@ def preload(name, sizes):
     return f'<link rel="preload" as="image" type="image/avif" imagesrcset="{avif}" imagesizes="{sizes}" fetchpriority="high">'
 
 
+def prefix_root_paths(html: str) -> str:
+    """Префиксва root-absolute пътища с /vetkostinbrod за GitHub Pages."""
+    if BASE in ("", "/"):
+        return html
+
+    def add_base(path: str) -> str:
+        if path.startswith(BASE + "/") or path == BASE:
+            return path
+        return BASE + path
+
+    def fix_attr(m):
+        return f'{m.group(1)}="{add_base(m.group(2))}"'
+
+    html = re.sub(r'\b(href|src|action)="(/[^"]*)"', fix_attr, html)
+
+    def fix_srcset_like(attr):
+        def _fix(m):
+            parts = []
+            for chunk in m.group(1).split(","):
+                chunk = chunk.strip()
+                if not chunk:
+                    continue
+                url, *rest = chunk.split(" ", 1)
+                if url.startswith("/"):
+                    url = add_base(url)
+                parts.append(url + ((" " + rest[0]) if rest else ""))
+            return f'{attr}="' + ", ".join(parts) + '"'
+
+        return _fix
+
+    html = re.sub(r'srcset="([^"]+)"', fix_srcset_like("srcset"), html)
+    html = re.sub(r'imagesrcset="([^"]+)"', fix_srcset_like("imagesrcset"), html)
+    html = html.replace("url(/images/", f"url({BASE}/images/")
+    return html
+
+
 def render(src):
     html = src.read_text(encoding="utf-8")
     html = re.sub(r"<!--header:([\w.-]+)-->", lambda m: header(m.group(1)), html)
-    html = html.replace("<!--footer-->", FOOTER)
+    html = html.replace("<!--footer-->", footer())
     html = html.replace("{{CSS_V}}", CSS_V)
+    html = html.replace("{{SITE}}", SITE).replace("{{BASE}}", BASE)
+    html = html.replace("https://vetkostinbrod.bg", SITE)
     for k, v in ICON.items():
         html = html.replace("{{i:" + k + "}}", v)
     html = html.replace("{{PHONE}}", PHONE).replace("{{PHONE_HREF}}", PHONE_HREF).replace("{{DIRECTIONS}}", DIRECTIONS)
@@ -122,6 +171,7 @@ def render(src):
         lambda m: picture(m.group(1), m.group(2), m.group(3), m.group(4) or "lazy", m.group(5) or ""),
         html,
     )
+    html = prefix_root_paths(html)
     left = re.findall(r"<!--(?:img|preload|header):[^>]*-->|\{\{[^}]+\}\}", html)
     if left:
         raise SystemExit(f"{src.name}: unresolved {left[:3]}")
