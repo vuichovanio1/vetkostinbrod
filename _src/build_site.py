@@ -6,7 +6,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ROOT / "_src" / "pages"
 MANIFEST = json.loads((ROOT / "_src" / "manifest.json").read_text(encoding="utf-8"))
-CSS_V = "20261130o"
+CSS_V = "20261130p"
 
 # GitHub Pages project site (засега)
 SITE = "https://vuichovanio1.github.io/vetkostinbrod"
@@ -24,8 +24,8 @@ ICON = {
 }
 
 LOGO = ('<picture>'
-        '<source type="image/webp" srcset="/images/logo-200.webp 200w, /images/logo-320.webp 320w" sizes="72px">'
-        '<img class="brand-logo" src="/images/logo-200.png" width="72" height="66" alt="Ветеринарен център Костинброд" decoding="async">'
+        '<source type="image/webp" srcset="/images/logo-200.webp 200w, /images/logo-320.webp 320w" sizes="104px">'
+        '<img class="brand-logo" src="/images/logo-200.png" width="104" height="95" alt="Ветеринарен център Костинброд" decoding="async">'
         '</picture>')
 
 # Пътищата са root-absolute (/…); prefix_root_paths() добавя BASE накрая.
