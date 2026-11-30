@@ -6,7 +6,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ROOT / "_src" / "pages"
 MANIFEST = json.loads((ROOT / "_src" / "manifest.json").read_text(encoding="utf-8"))
-CSS_V = "20261130n"
+CSS_V = "20261130o"
 
 # GitHub Pages project site (засега)
 SITE = "https://vuichovanio1.github.io/vetkostinbrod"
@@ -24,8 +24,8 @@ ICON = {
 }
 
 LOGO = ('<picture>'
-        '<source type="image/webp" srcset="/images/logo-mark-80.webp 80w, /images/logo-mark-160.webp 160w" sizes="56px">'
-        '<img class="brand-mark" src="/images/logo-mark-160.png" width="56" height="36" alt="" decoding="async">'
+        '<source type="image/webp" srcset="/images/logo-200.webp 200w, /images/logo-320.webp 320w" sizes="72px">'
+        '<img class="brand-logo" src="/images/logo-200.png" width="72" height="66" alt="Ветеринарен център Костинброд" decoding="async">'
         '</picture>')
 
 # Пътищата са root-absolute (/…); prefix_root_paths() добавя BASE накрая.
@@ -49,7 +49,7 @@ def header(current):
     return f'''<a class="skip" href="#main">Към съдържанието</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Ветеринарен център Костинброд – начало">{LOGO}<span><b>Ветеринарен център</b><span>Костинброд</span></span></a>
+    <a class="brand" href="/" aria-label="Ветеринарен център Костинброд – начало">{LOGO}</a>
     <nav class="nav" id="nav" aria-label="Основно меню">{links}</nav>
     <a class="btn btn-call btn-sm" href="{PHONE_HREF}">{ICON["phone"]}{PHONE}</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="sr-only">Меню</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>

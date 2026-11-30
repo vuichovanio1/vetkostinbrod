@@ -1,7 +1,7 @@
 """Изрязва логото от Facebook скрийншот → logo / favicon / OG."""
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(r"C:\Users\lind_\.cursor\projects\c-repos\assets\image-c9547a6e-c379-4e85-b446-d80b08a2b1ed.png")
@@ -9,8 +9,7 @@ OUT = ROOT / "images"
 OUT.mkdir(exist_ok=True)
 
 BRAND = (30, 79, 156)  # #1e4f9c
-# чист кадър без FB chrome (zoom бутони / sidebar)
-CROP = (245, 92, 718, 525)
+CROP = (248, 95, 710, 522)
 
 
 def white_to_alpha(im: Image.Image, thr: int = 238) -> Image.Image:
@@ -30,7 +29,6 @@ def white_to_alpha(im: Image.Image, thr: int = 238) -> Image.Image:
 
 
 def scrub_ui(im: Image.Image) -> Image.Image:
-    """Премахва тъмни UI артефакти (zoom бутони) от белия кадър."""
     im = im.convert("RGBA")
     px = im.load()
     for y in range(im.height):
@@ -38,14 +36,39 @@ def scrub_ui(im: Image.Image) -> Image.Image:
             r, g, b, a = px[x, y]
             if a < 8:
                 continue
-            # почти черни / сиви кръгове от FB overlay
             if r < 55 and g < 55 and b < 55:
                 px[x, y] = (255, 255, 255, 0)
             elif abs(r - g) < 12 and abs(g - b) < 12 and r < 170 and max(r, g, b) - min(r, g, b) < 18:
-                # неутрални сиви UI пиксели далеч от periwinkle мастилото
                 if not (r < b and b > 140):
                     px[x, y] = (255, 255, 255, 0)
     return im
+
+
+def drop_edge_lines(im: Image.Image, max_col: int = 14) -> Image.Image:
+    """Маха тънки вертикални FB линии по десния/левия ръб."""
+    im = im.convert("RGBA")
+    a = im.split()[3]
+    w, h = im.size
+    # колони отдясно с малко пиксели = линия/шум
+    cut_r = w
+    for x in range(w - 1, max(0, w - 40), -1):
+        col = [a.getpixel((x, y)) for y in range(h)]
+        ink = sum(1 for v in col if v > 40)
+        if ink <= max_col or ink < h * 0.08:
+            cut_r = x
+        else:
+            break
+    cut_l = 0
+    for x in range(0, min(40, w)):
+        col = [a.getpixel((x, y)) for y in range(h)]
+        ink = sum(1 for v in col if v > 40)
+        if ink <= max_col or ink < h * 0.08:
+            cut_l = x + 1
+        else:
+            break
+    if cut_l >= cut_r:
+        return im
+    return im.crop((cut_l, 0, cut_r, h))
 
 
 def trim(im: Image.Image, pad: int = 10) -> Image.Image:
@@ -57,7 +80,6 @@ def trim(im: Image.Image, pad: int = 10) -> Image.Image:
 
 
 def recolor(im: Image.Image, rgb=BRAND) -> Image.Image:
-    """Пълен brand цвят по алфата — светлото periwinkle мастило не се губи."""
     im = im.convert("RGBA")
     out = Image.new("RGBA", im.size, rgb + (255,))
     out.putalpha(im.split()[3])
@@ -65,7 +87,6 @@ def recolor(im: Image.Image, rgb=BRAND) -> Image.Image:
 
 
 def thicken(im: Image.Image, passes: int = 1) -> Image.Image:
-    """Заглажда тънките линии за малки размери (favicon)."""
     a = im.split()[3]
     for _ in range(passes):
         a = a.filter(ImageFilter.MaxFilter(3))
@@ -85,7 +106,7 @@ def contain(im: Image.Image, size: tuple[int, int]) -> Image.Image:
 def main():
     src = Image.open(SRC)
     raw = src.crop(CROP)
-    logo = trim(scrub_ui(white_to_alpha(raw, thr=240)), pad=6)
+    logo = trim(drop_edge_lines(scrub_ui(white_to_alpha(raw, thr=240))), pad=4)
     logo.save(ROOT / "_src" / "logo-cropped.png")
 
     brand = recolor(logo, BRAND)
@@ -103,8 +124,8 @@ def main():
     rw.save(OUT / "logo-white-640.png")
     rw.save(OUT / "logo-white-640.webp", quality=92, method=6)
 
-    # mark = котка + куче (горна ~36%)
-    mark = trim(logo.crop((0, 0, logo.width, int(logo.height * 0.36))), pad=4)
+    # mark = само котка+куче, без UI линия
+    mark = trim(drop_edge_lines(logo.crop((0, 0, logo.width, int(logo.height * 0.34)))), pad=2)
     mark_b = recolor(mark, BRAND)
     mark_b.save(ROOT / "_src" / "logo-mark.png")
     for w in (80, 160, 320):
@@ -113,40 +134,40 @@ def main():
         m.save(OUT / f"logo-mark-{w}.png")
         m.save(OUT / f"logo-mark-{w}.webp", quality=92, method=6)
 
-    # favicons — удебелен бял mark върху brand квадрат
-    mark_w = thicken(recolor(mark, (255, 255, 255)), passes=2)
-    ico_imgs = []
+    # favicons
     for size, name in ((16, None), (32, "favicon-32.png"), (48, None), (180, "apple-touch-icon.png"), (512, "icon-512.png")):
         tile = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         d = ImageDraw.Draw(tile)
         d.rounded_rectangle((0, 0, size - 1, size - 1), radius=max(2, size // 5), fill=BRAND)
-        # повече удебеляване при много малки размери
         src_m = thicken(recolor(mark, (255, 255, 255)), passes=3 if size <= 32 else 2)
-        inner = int(size * (0.78 if size <= 48 else 0.72))
+        inner = int(size * (0.82 if size <= 48 else 0.74))
         m = contain(src_m, (inner, inner))
         tile.paste(m, ((size - m.width) // 2, (size - m.height) // 2), m)
         if name == "apple-touch-icon.png":
             tile.convert("RGB").save(OUT / name)
         elif name:
             tile.save(OUT / name)
-        if size in (16, 32, 48):
-            ico_imgs.append(tile.convert("RGBA"))
-    ico_imgs[0].save(OUT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico_imgs[1:])
+        if size == 16:
+            ico16 = tile.convert("RGBA")
+        elif size == 32:
+            ico32 = tile.convert("RGBA")
+        elif size == 48:
+            ico48 = tile.convert("RGBA")
+    ico16.save(OUT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)], append_images=[ico32, ico48])
 
-    # favicon.svg — raster mark като data URL е тежък; държим PNG/ICO, SVG = brand плочка + опростени силуети
     (ROOT / "favicon.svg").write_text(
         '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="8" fill="#1e4f9c"/>
-  <g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M7.2 20c.2-3.2 1.8-6.2 4.2-7.2 1.2-.5 1.4 1.2 2.2 1.6.9.5 2-.6 2.2-1.8.3-1.6-.5-3.4-1.8-3.8-2.2-.7-4.6 1.4-5.8 4.2-.8 1.8-1.2 3.8-1 6 .1 1.2 1.2 2.2 2.4 2.2"/>
-    <path d="M17.5 11.2c.4-1.5 1.6-2.6 3-2.8 1.8-.3 3.4 1 4.2 2.6.9 1.8 1.1 4 .8 6.2-.2 1.4-1.4 2.4-2.8 2.4-1.2 0-2.2-.7-2.8-1.7-.8-1.3-1.4-3.4-1.2-5.2.1-.6.4-1.2.8-1.5z"/>
+  <g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.8 20.5c.3-3.4 2-6.5 4.4-7.4 1.1-.4 1.3 1.1 2.1 1.5.9.5 2-.6 2.2-1.7.3-1.5-.5-3.2-1.7-3.6-2.1-.7-4.4 1.3-5.6 4-.8 1.8-1.2 3.8-1 5.9.1 1.1 1.1 2.1 2.2 2.1"/>
+    <path d="M17.2 11c.4-1.4 1.6-2.5 2.9-2.7 1.7-.3 3.3 1 4.1 2.5.9 1.7 1.1 3.9.8 6-.2 1.3-1.3 2.3-2.7 2.3-1.1 0-2.1-.7-2.7-1.6-.8-1.3-1.3-3.3-1.1-5 .1-.6.4-1.1.7-1.5z"/>
   </g>
 </svg>
 ''',
         encoding="utf-8",
     )
 
-    # OG 1200x630
+    # OG 1200x630 — пълно бяло лого върху син панел
     W, H = 1200, 630
     og = Image.new("RGBA", (W, H), (248, 249, 252, 255))
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))

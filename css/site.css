@@ -46,11 +46,9 @@ ul{padding-left:1.2em}
 
 /* Header */
 .top{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;min-height:70px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto}
-.brand-mark,.brand img{flex:none;width:56px;height:auto;display:block}
-.brand b{display:block;font-size:.98rem;line-height:1.15}
-.brand span span{display:block;font-size:.8rem;color:var(--muted);line-height:1.2}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:84px;padding-block:8px}
+.brand{display:flex;align-items:center;text-decoration:none;color:var(--ink);margin-right:auto}
+.brand-logo,.brand img{flex:none;width:72px;height:auto;display:block}
 .nav{display:flex;gap:4px;align-items:center}
 .nav a{text-decoration:none;color:var(--ink);font-weight:600;font-size:.96rem;padding:8px 12px;border-radius:10px}
 .nav a:hover,.nav a[aria-current=page]{background:var(--blue-l);color:var(--blue-d)}
@@ -262,6 +260,8 @@ a.card:hover .ico{transform:scale(1.06)}
   .foot .wrap{grid-template-columns:1fr}
   .hero .btns .btn{flex:1 1 100%}
   .gallery .wide{grid-column:span 2}
+  .brand-logo,.brand img{width:64px}
+  .top .wrap{min-height:76px}
 }
 /* Soft reveal on scroll — GPU-friendly (opacity + transform only) */
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
