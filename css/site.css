@@ -48,9 +48,9 @@ ul{padding-left:1.2em}
 .top{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:70px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto}
-.brand svg{flex:none}
+.brand-mark,.brand img{flex:none;width:56px;height:auto;display:block}
 .brand b{display:block;font-size:.98rem;line-height:1.15}
-.brand span{display:block;font-size:.8rem;color:var(--muted);line-height:1.2}
+.brand span span{display:block;font-size:.8rem;color:var(--muted);line-height:1.2}
 .nav{display:flex;gap:4px;align-items:center}
 .nav a{text-decoration:none;color:var(--ink);font-weight:600;font-size:.96rem;padding:8px 12px;border-radius:10px}
 .nav a:hover,.nav a[aria-current=page]{background:var(--blue-l);color:var(--blue-d)}

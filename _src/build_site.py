@@ -6,7 +6,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ROOT / "_src" / "pages"
 MANIFEST = json.loads((ROOT / "_src" / "manifest.json").read_text(encoding="utf-8"))
-CSS_V = "20261130m"
+CSS_V = "20261130n"
 
 # GitHub Pages project site (засега)
 SITE = "https://vuichovanio1.github.io/vetkostinbrod"
@@ -23,9 +23,10 @@ ICON = {
     "route": '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>',
 }
 
-LOGO = ('<svg width="42" height="42" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1e4f9c"/>'
-        '<g fill="#fff"><ellipse cx="16" cy="21" rx="7" ry="6"/><ellipse cx="8" cy="12" rx="2.6" ry="3.2"/><ellipse cx="13" cy="7.5" rx="2.6" ry="3.2"/>'
-        '<ellipse cx="19" cy="7.5" rx="2.6" ry="3.2"/><ellipse cx="24" cy="12" rx="2.6" ry="3.2"/></g></svg>')
+LOGO = ('<picture>'
+        '<source type="image/webp" srcset="/images/logo-mark-80.webp 80w, /images/logo-mark-160.webp 160w" sizes="56px">'
+        '<img class="brand-mark" src="/images/logo-mark-160.png" width="56" height="36" alt="" decoding="async">'
+        '</picture>')
 
 # Пътищата са root-absolute (/…); prefix_root_paths() добавя BASE накрая.
 NAV = [
